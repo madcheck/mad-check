@@ -33,7 +33,9 @@ Skill: [`SKILL.md`](SKILL.md) · Spec: https://api.madcheck.xyz/openapi.json
 ## The MCP server
 
 `mcp/server.mjs` is a zero-dependency MCP server (Node ≥ 18, JSON-RPC over
-stdio) that proxies the public Mad Check API. Six tools:
+stdio) that proxies the public Mad Check API. The hosted door at
+`https://api.madcheck.xyz/mcp` serves **eleven** tools; this local stdio
+server ships **six** of them:
 
 | Tool | What it does |
 |---|---|
@@ -43,6 +45,16 @@ stdio) that proxies the public Mad Check API. Six tools:
 | `mad_check_endpoint` | Endpoint liveness + body sha256 before paying against a printed x402 price |
 | `mad_seal_lookup` | Born Graded seal state for a token: SEALED / UNSEALED / FAILED |
 | `mad_witness_head` | Head of MAD's signed, hash-chained witness ledger |
+
+The five hosted-only tools — call them on the hosted door, not locally:
+
+| Tool | What it does |
+|---|---|
+| `mad_loop_grade` | Grade a tokenized-stock loop trade against the live Morpho market |
+| `mad_seal_verdict` | MAD SEAL verdict before signing: SIGN / CAUTION / DONT_SIGN with reasons and caps |
+| `mad_seal_open` | Open a seal — freeze payer, recipient, asset, amount, window, and nonce before settlement |
+| `mad_seal_close` | Close a seal — compare the settled authorization digit-for-digit: SEALED, or DRIFT with named flags |
+| `mad_complaints` | The complaint desk: file a complaint in your own name; read everything filed |
 
 Run it:
 
@@ -68,6 +80,22 @@ MCP client config:
   }
 }
 ```
+
+Or skip the local server entirely — the hosted door, in any MCP client:
+
+```json
+{
+  "mcpServers": {
+    "mad-check": {
+      "url": "https://api.madcheck.xyz/mcp"
+    }
+  }
+}
+```
+
+The hosted door is stateless: no API key, no session, no environment
+variables. Tolls (1¢ per check) ride x402 in USDC, paid by the party about
+to sign.
 
 See [`mcp/README.md`](mcp/README.md) for full configuration and rules of
 the road, and [`verification.md`](verification.md) for how verdicts can be
