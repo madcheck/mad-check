@@ -1,0 +1,20 @@
+{
+  "name": "MAD Check",
+  "description": "Pre-payment verification for agents: grades ERC-8004 agents, endpoints, and authorizations against receipts before an agent signs, pays, or buys.",
+  "url": "https://madcheck.xyz",
+  "version": "1.0.0",
+  "capabilities": {},
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text"],
+  "skills": [
+    {"id": "mad_test", "name": "THE MAD TEST", "description": "The free five-station battery on an ERC-8004 agent."},
+    {"id": "mad_check_agent", "name": "Agent grade", "description": "Grade an ERC-8004 registration: LIVE / DEAD END / GHOST / MALFORMED, with evidence."},
+    {"id": "mad_seal_verdict", "name": "MAD SEAL verdict", "description": "SIGN / CAUTION / DONT_SIGN before signing, with reasons and caps."}
+  ],
+  "registrations": [
+    {"chainId": 8453, "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432", "agentId": 1224530},
+    {"chainId": 4663, "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432", "agentId": 26409}
+  ],
+  "contact": "madcheck@proton.me",
+  "mcp": "https://api.madcheck.xyz/mcp"
+}
