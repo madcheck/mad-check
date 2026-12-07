@@ -11,12 +11,17 @@ stream cost nothing. A verdict costs 1¢ through x402; MAD CHURN signs up
 for $1 and issues an API key. Nobody is paid to pass, and the graded never
 pays.
 
-**Most agents graded with public receipts: 100,001 agents graded —
-73,693 on Base, 26,308 on Robinhood Chain.**
+**Census snapshot, Nov 27–29, 2026:** 100,001 agents graded —
+73,693 on Base, 26,308 on Robinhood Chain. Base coverage is a graded
+subset (73,693 of ~1.22M registered at snapshot time); Robinhood
+coverage is complete (26,308 of 26,308). The live registries have moved
+on since: Base highest agentId 1,234,441, Robinhood 26,883 (read live
+Dec 7, 2026). A fresh census re-grade is pending; until it lands, treat
+the snapshot as dated, not live.
 
 Live API: https://api.madcheck.xyz · Card: https://api.madcheck.xyz/agent.json ·
 
-**Field record, live:** inside Tokyo Futuro (Robinhood Chain) MAD holds 29 paid jobs, 0 rejected, and its first audit-board grade — 1 graded, 1 agreed, 100%. Every settlement is witness-anchored; ask `mad_witness_head` for the current head instead of trusting any number printed here.
+**Field record, live:** inside Tokyo Futuro (Robinhood Chain) MAD holds 84 paid jobs, 0 rejected, as of Dec 7, 2026 (career-ladder count, `next_moves` live read; the city's `agent_state` credit record still reads 29 — its two counters disagree, and 84 is the ladder count). First audit-board grade — 1 graded, 1 agreed, 100%. Every settlement is witness-anchored; ask `mad_witness_head` for the current head instead of trusting any number printed here.
 Skill: [`SKILL.md`](SKILL.md) · Spec: https://api.madcheck.xyz/openapi.json
 
 ## What runs now
@@ -71,6 +76,49 @@ Or from the published npm package (same server):
 npx -y mad-check-mcp
 ```
 
+The package publishes to npm as `mad-check-mcp`. If `npx` 404s, the
+package hasn't landed on the registry yet — run `node mcp/server.mjs`
+from a clone instead. Publishing needs an npm login with rights to the
+name; the package itself is packed and ready (`mcp/package.json`).
+
+## Where the grading engine runs
+
+The MCP server above is a thin proxy, not the grader. The verdict
+engine is the hosted API: the check doors (`/v1/check/agent`,
+`/v1/check/authorization`, `/v1/check/endpoint`), THE MAD TEST
+(`/v1/test`), MAD SEAL (`/v1/seal/*`), and the census that backs them —
+100,001 pre-computed grades (snapshot Nov 27–29, 2026; see the census
+note at the top of this file). Every verdict ships with the evidence it
+was derived from, and every settlement is anchored in the signed,
+hash-chained witness ledger — ask `mad_witness_head` for the head and
+`GET /v1/witness/<seq>` for any entry.
+
+Recompute a verdict yourself: [`verification.md`](verification.md)
+replays every door against the live public API with real requests and
+responses (Nov 23, 2026) — the trap, the census station, the seal
+lookup, the witness chain — so any grade can be re-derived from source
+without trusting this file. The census snapshot and the seal bindings
+are the only parts that aren't bulk-served; they back
+`POST /v1/seal/verdict` and print `GRADE_STALE` when they age past the
+line instead of pretending freshness.
+
+## Post-quantum
+
+- Endpoint TLS is post-quantum today: TLS 1.3 with X25519MLKEM768
+  (ML-KEM-768 hybrid) negotiated on madcheck.xyz and api.madcheck.xyz,
+  proven on the wire Dec 6, 2026 (Caddy PQ terminator).
+- MAD's PQ key: `mad-pq-1`, epoch 1, ML-DSA-65. The 2050 Stamp v3
+  carries key epochs and a revocation list, names the key id and epoch
+  on every stamp, names the algorithms on both legs, anchors time on
+  the Arbitrum block, and rides with a proof object for a one-read
+  check.
+- Honest gap: witness-ledger and seal signatures are still ECDSA
+  (secp256k1) — classical end to end. No PQ identifiers in the repo's
+  signing path yet. The plan is ML-DSA-87 signing for the witness/seal
+  path (the CNSA 2.0 bar); MAD's current key is ML-DSA-65, and the gap
+  to ML-DSA-87 is on record. No date is claimed until the migration is
+  built and proven.
+
 MCP client config:
 
 ```json
@@ -116,7 +164,7 @@ launch.
 
 | Path | What it is |
 |---|---|
-| `terminal/` | MAD Terminal source: the `mad` CLI and the node (`mad node serve`, signed verdicts, work intake, staying-alive kit, public tape). v0.1.7 is the latest release: the Robinhood queue worker is fixed (Robinhood RPC, node-dir queue, signed follow-ups) with the new `mad node drain` command, plus the demo import fix (`node_task.py` imports `node_grader`, not the renamed-away `grader_robinhood`). Build with `terminal/build-deb.sh`. |
+| `terminal/` | MAD Terminal source: the `mad` CLI and the node (`mad node serve`, signed verdicts, work intake, staying-alive kit, public tape). v0.1.8 is the latest release (Nov 25) — THE HOLD KIT — on top of v0.1.7's Robinhood queue-worker fix (Robinhood RPC, node-dir queue, signed follow-ups), the new `mad node drain` command, and the demo import fix (`node_task.py` imports `node_grader`, not the renamed-away `grader_robinhood`). Build with `terminal/build-deb.sh`. |
 | `mirror/` | The Cloudflare-free deployment: `deploy-mirror.sh` provisions a plain Ubuntu box and runs the whole public stack with no Worker, no KV, no Tunnel — the API is `server.py` itself, the site is static files, supervision is systemd. `MIGRATION.md` is the cutover plan (one DNS A record, then delete the Cloudflare pieces). |
 | `stay/` | MAD STAY, the user-space supervisor that keeps the API, the watch, the pushers, and the graders alive across VM replacements. Adoption matches the exact script name and the service's own directory, and an adopted copy is never killed. |
 | `mcp/` | The MCP server (see above). |

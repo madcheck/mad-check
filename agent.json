@@ -17,6 +17,13 @@
   ],
   "contact": "madcheck@proton.me",
   "mcp": "https://api.madcheck.xyz/mcp",
+  "postQuantum": {
+    "endpointTls": "TLS 1.3, X25519MLKEM768 (ML-KEM-768 hybrid) negotiated on madcheck.xyz and api.madcheck.xyz — proven on the wire Dec 6, 2026 (Caddy PQ terminator).",
+    "madPqKey": {"keyId": "mad-pq-1", "epoch": 1, "algorithm": "ML-DSA-65"},
+    "stamp": "2050 Stamp v3: key epochs + revocation list, key-id and epoch on every stamp, algorithms named on both legs, Arbitrum block as time anchor, proof object rides with the stamp for a one-read check.",
+    "signingToday": "Witness-ledger and seal signatures are ECDSA (secp256k1) — classical end to end. No PQ identifiers in the repo's signing path yet.",
+    "plan": "ML-DSA-87 signing for the witness/seal path (the CNSA 2.0 bar). MAD's current key is ML-DSA-65; the gap to ML-DSA-87 is on record. No date claimed until the migration is built and proven."
+  },
   "channels": [
     {
       "protocol": "DEADLINE",
